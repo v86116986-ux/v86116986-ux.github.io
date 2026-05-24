@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Юникод Генератор Маленьких Заглавных Букв</title>
+    <style>
+        :root {
+            --bg-main: #f8fafc;
+            --bg-card: #ffffff;
+            --bg-input: #f1f5f9;
+            --border: #e2e8f0;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --accent: #3b82f6;
+            --accent-hover: #2563eb;
+            --success: #10b981;
+            --success-hover: #059669;
+        }
+
+        body {
+            margin: 0; padding: 0;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
+
+        .container {
+            width: 100%; max-width: 900px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 35px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        h1 { font-size: 24px; margin: 0 0 5px 0; color: #1e293b; text-align: center; }
+        .subtitle { font-size: 14px; color: var(--text-muted); text-align: center; margin-bottom: 15px; }
+
+        /* Сетка: Строка ввода слева, строка итога справа */
+        .grid-layout {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+        }
+
+        @media (max-width: 650px) {
+            .grid-layout { grid-template-columns: 1fr; }
+        }
+
+        .panel {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .panel-title {
+            font-size: 13px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-muted);
+        }
+
+        textarea {
+            width: 100%;
+            height: 160px;
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 15px;
+            font-size: 18px;
+            color: var(--text-main);
+            outline: none;
+            resize: none;
+            box-sizing: border-box;
+            font-family: inherit;
+            transition: 0.2s;
+        }
+        textarea:focus {
+            border-color: var(--accent);
+            background: white;
+            box-shadow: 0 0 0 3px rgba(59,130,246,0.1);
+        }
+
+        /* Особые настройки для строки итога */
+        textarea.output-field {
+            background: #f8fafc;
+            cursor: default;
+            font-weight: 500;
+        }
+        textarea.output-field:focus {
+            background: #f8fafc;
+            border-color: var(--border);
+            box-shadow: none;
+        }
+
+        /* Нижняя панель с кнопками */
+        .action-area {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .btn {
+            width: 100%; max-width: 400px;
+            border: none; padding: 15px; border-radius: 8px;
+            font-weight: bold; font-size: 16px; cursor: pointer; transition: 0.2s;
+            text-transform: uppercase; letter-spacing: 1px;
+            text-align: center;
+        }
+        .btn-generate { background-color: var(--accent); color: white; }
+        .btn-generate:hover { background-color: var(--accent-hover); box-shadow: 0 4px 12px rgba(59,130,246,0.2); }
+        
+        .btn-copy { background-color: var(--success); color: white; max-width: 250px; padding: 10px; font-size: 13px; }
+        .btn-copy:hover { background-color: var(--success-hover); }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Трансформер в Маленькие Заглавные (Small Caps)</h1>
+        <div class="subtitle">Этот текст можно копировать в Discord, Telegram, никнеймы или в чат Minecraft!</div>
+
+        <div class="grid-layout">
+            <!-- ЛЕВАЯ СТРОКА ВВОДА -->
+            <div class="panel">
+                <div class="panel-title">Строка ввода текста</div>
+                <textarea id="inputBox" placeholder="Введите текст (например: привет мир, privet mir)"></textarea>
+            </div>
+
+            <!-- ПРАВАЯ СТРОКА ИТОГА -->
+            <div class="panel">
+                <div class="panel-title">Строка итога</div>
+                <textarea id="outputBox" class="output-field" readonly placeholder="Здесь появится результат..."></textarea>
+            </div>
+        </div>
+
+        <!-- НИЖНЯЯ ЗОНА С КНОПКАМИ -->
+        <div class="action-area">
+            <button class="btn btn-generate" onclick="processConversion()">ГЕНЕРИРОВАТЬ</button>
+            <button class="btn btn-copy" onclick="copyResult()">📋 СКОПИРОВАТЬ ИТОГ</button>
+        </div>
+    </div>
+
+<script>
+    // Полная карта соответствия Юникода для Английского и Русского алфавитов
+    const smallCapsMap = {
+        // Английские строчные и заглавные
+        'a': 'ᴀ', 'b': 'ʙ', 'c': 'ᴄ', 'd': 'ᴅ', 'e': 'ᴇ', 'f': 'ꜰ', 'g': 'ɢ', 'h': 'ʜ', 'i': 'ɪ', 'j': 'ᴊ', 'k': 'ᴋ', 'l': 'ʟ', 'm': 'ᴍ', 'n': 'ɴ', 'o': 'ᴏ', 'p': 'ᴘ', 'q': 'ǫ', 'r': 'ʀ', 's': 's', 't': 'ᴛ', 'u': 'ᴜ', 'v': 'ᴠ', 'w': 'ᴡ', 'x': 'x', 'y': 'ʏ', 'z': 'ᴢ',
+        'A': 'ᴀ', 'B': 'ʙ', 'C': 'ᴄ', 'D': 'ᴅ', 'E': 'ᴇ', 'F': 'ꜰ', 'G': 'ɢ', 'H': 'ʜ', 'I': 'ɪ', 'J': 'ᴊ', 'K': 'ᴋ', 'L': 'ʟ', 'M': 'ᴍ', 'N': 'ɴ', 'O': 'ᴏ', 'P': 'ᴘ', 'Q': 'ǫ', 'R': 'ʀ', 'S': 's', 'T': 'ᴛ', 'U': 'ᴜ', 'V': 'ᴠ', 'W': 'ᴡ', 'X': 'x', 'Y': 'ʏ', 'Z': 'ᴢ',
+
+        // Русские строчные и заглавные (Визуальные Юникод аналоги)
+        'а': 'ᴀ', 'б': 'ʙ', 'в': 'ʙ', 'г': 'г', 'д': 'д', 'е': 'ᴇ', 'ё': 'ё', 'ж': 'ж', 'з': 'з', 'и': 'и', 'й': 'й', 'к': 'ᴋ', 'л': 'л', 'м': 'ᴍ', 'н': 'ʜ', 'о': 'ᴏ', 'п': 'п', 'р': 'ᴘ', 'с': 'ᴄ', 'т': 'ᴛ', 'у': 'ʏ', 'ф': 'ф', 'х': 'x', 'ц': 'ц', 'ч': 'ч', 'ш': 'ш', 'щ': 'щ', 'ъ': 'ъ', 'ы': 'ы', 'ь': 'ь', 'э': 'э', 'ю': 'ю', 'я': 'я',
+        'А': 'ᴀ', 'Б': 'ʙ', 'В': 'ʙ', 'Г': 'г', 'Д': 'д', 'Е': 'ᴇ', 'Ё': 'ё', 'Ж': 'ж', 'З': 'з', 'И': 'и', 'Й': 'й', 'К': 'ᴋ', 'Л': 'л', 'М': 'ᴍ', 'Н': 'ʜ', 'О': 'ᴏ', 'П': 'п', 'Р': 'ᴘ', 'С': 'ᴄ', 'Т': 'ᴛ', 'У': 'ʏ', 'Ф': 'ф', 'Х': 'x', 'Ц': 'ц', 'Ч': 'ч', 'Ш': 'ш', 'Щ': 'щ', 'Ъ': 'ъ', 'Ы': 'ы', 'Ь': 'ь', 'Э': 'э', 'Ю': 'ю', 'Я': 'я'
+    };
+
+    function processConversion() {
+        const inputData = document.getElementById('inputBox').value;
+        let convertedResult = "";
+
+        // Посимвольный перебор введенной строки
+        for (let i = 0; i < inputData.length; i++) {
+            let char = inputData[i];
+            
+            // Если символ есть в Юникод-карте, подменяем его, иначе оставляем оригинальный знак (пробелы, цифры, точки)
+            if (smallCapsMap[char]) {
+                convertedResult += smallCapsMap[char];
+            } else {
+                convertedResult += char;
+            }
+        }
+
+        // Выводим результат в правую текстовую область
+        document.getElementById('outputBox').value = convertedResult;
+    }
+
+    function copyResult() {
+        const outputField = document.getElementById('outputBox');
+        if (!outputField.value) {
+            alert("Строка итога пуста! Напишите что-нибудь слева и нажмите ГЕНЕРИРОВАТЬ.");
+            return;
+        }
+
+        navigator.clipboard.writeText(outputField.value).then(() => {
+            alert("Скопировано! Теперь вы можете вставить этот текст в любое место.");
+        }).catch(err => {
+            alert("Не удалось скопировать автоматически: " + err);
+        });
+    }
+</script>
+</body>
+</html>
